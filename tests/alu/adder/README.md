@@ -10,6 +10,7 @@ bits untested: better tables are the point of a real test.
 | Configuration | Cycles | Fault list | Coverage (prime faults) |
 |---|---|---|---|
 | `base` | 660 | `faults/alu.sff`, 4222 faults | 94.41 %, together with `alu/shifter` |
-| `m` | 660 | `faults/alu.sff`, 4206 faults | 94.60 %, together with `alu/shifter` and `mdu/random` |
+| `m`, `b`, `crypto` | 660 | | not graded |
+| `c` | 1005 | | not graded: 32-bit instructions at odd halfwords need two fetches |
 
 For comparison, the default program of the CVW lab flow (`sbst/`, 316 cycles) covers 32.21 % of the ALU on `base`.
