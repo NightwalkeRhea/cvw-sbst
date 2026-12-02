@@ -1,0 +1,7 @@
+FaultGenerate
+{
+    # Stuck-at 0 and 1 on every cell pin of the Zbc unit of the bit manipulation unit
+    # (\zbc.ZBC  in \bitmanipalu.balu ): carry-less multiplication clmul, clmulh and
+    # clmulr. Escaped identifiers end with a space.
+    NA [0,1] { PORT "wallypipelinedcore_gate.ieu.dp.alu.\bitmanipalu.balu .\zbc.ZBC .**" }
+}
