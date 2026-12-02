@@ -37,7 +37,7 @@ will be a separate pull request.
 ## Adding a test
 
 1. Create `tests/<task>/<test>/`: `<task>` is the folder of your task (lower case
-   letters and digits: `regfile`, `mul`, `zbb`); `<test>` is lower case letters,
+   letters and digits: `regfile`, `mul`, `zkn`); `<test>` is lower case letters,
    digits and `_`. The program calls the test `<task>_<test>`.
 2. Write `<test>.S` (start from the example of your task, or from
    `tests/alu/adder/adder.S` for a data-driven loop), its data files if any, and
@@ -50,8 +50,11 @@ will be a separate pull request.
    MAX_CYCLES = 4000
    ```
 
+   If a script generates the routine or its data (a table of operands, a
+   sequence of instructions), the script goes into the same folder, and the
+   README says the command that regenerates the files from it.
 3. Record its expected signature on every configuration where it runs:
-   `make golden CONFIG=<config> TESTS=<module>/<test>`. This writes
+   `make golden CONFIG=<config> TESTS=<task>/<test>`. This writes
    `golden_<config>.inc` from an RTL simulation, then checks it with a second one.
    Never write or edit these files by hand.
    A test that depends on a parameter of the core (the number of PMP entries, a
@@ -61,8 +64,36 @@ will be a separate pull request.
    `make isolation CONFIG=<config>` (each test alone must pass too), and
    `make gate` then `make fault` with `TESTS=<task>/<test>`: Z01X uses the fault
    list of your task and grades your test alone.
-5. Write `README.md`: the idea of the test, what it targets and why, and the table
-   of its results (cycles, coverage, baseline).
+5. Write `README.md`. It is the report of the work: nothing else is delivered.
+   - **Method:** the idea of the test, what it targets and why, how the routine
+     or its data were obtained (with the command that regenerates them, if a
+     script did it).
+   - **Results:** the table of cycles, coverage and the baselines at the same
+     cycles (see "Reporting results").
+   - **What remains, and why:** the classes of undetected faults, with a few
+     faults followed by hand (not excitable by software, not observable, too
+     costly).
+   - **Use of AI tools**, if any: which tool and for which steps; how you reached
+     the algorithm (prompts, a loop between the tool and the fault simulation,
+     something else); what you checked yourselves. AI tools are allowed: what
+     counts is that this section is honest and that you can explain every line.
+
+## What a pull request contains
+
+Everything needed to reproduce the result, and nothing else:
+
+- the tests: routines, data files, expected signatures (`make golden`), `test.mk`;
+- the README of each test (above);
+- the scripts that generate the tests, in the folder of the test, with the
+  command that regenerates them. A more general tool, useful to other tasks,
+  goes to `scripts/` with a separate pull request, asked for in the issue first.
+
+The maintainers rebuild the tests and rerun the fault simulation themselves,
+from the commit of the pull request, with the standard commands (`make gate`,
+`make fault`) on the reference netlist. You do not write instructions for that,
+and you do not deliver your environment. What cannot be public (raw reports of
+the tools, discarded experiments) is not part of the pull request: see the
+course page for how to hand it in.
 
 ## Rules for test routines
 
