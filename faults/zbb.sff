@@ -1,0 +1,8 @@
+FaultGenerate
+{
+    # Stuck-at 0 and 1 on every cell pin of the Zbb unit of the bit manipulation unit
+    # (\zbb.ZBB  in \bitmanipalu.balu ): count leading and trailing zeros and
+    # population count (cnt), byte operations orc.b and rev8 (bu), sign and zero
+    # extension (ext), minimum and maximum. Escaped identifiers end with a space.
+    NA [0,1] { PORT "wallypipelinedcore_gate.ieu.dp.alu.\bitmanipalu.balu .\zbb.ZBB .**" }
+}
