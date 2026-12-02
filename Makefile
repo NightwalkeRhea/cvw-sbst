@@ -10,6 +10,9 @@
 #   rtl        build, simulate on the RTL, report
 #   gate       build, simulate on the netlist of CONFIG, report (also writes the
 #              eVCD for Z01X)
+#   rtl-gui, gate-gui  the same in the Questa GUI, with the waveforms of the lab
+#   (rtl, gate and their -gui forms take DO=<Questa do-file>, run before the
+#   simulation: for example a force that injects a fault; Z01X never uses such a run)
 #   fault      Z01X on the last gate-level run, with FAULTS=faults/<task>.sff
 #              (default: the task of the selected tests, when they share one)
 #   report     signature, status and cycles of each test in the last RUN=rtl|gate
@@ -118,7 +121,7 @@ COMMON_OBJ := $(BUILD)/obj/common/crt0.o $(BUILD)/obj/common/trap.o \
               $(BUILD)/obj/common/sbst_call.o $(BUILD)/obj/common/main.o
 TEST_OBJ   := $(foreach t,$(SELECTED),$(BUILD)/obj/tests/$(call name_of,$(t)).o)
 
-.PHONY: all list install-gate synth rtl gate fault report coverage golden isolation clean check-selection FORCE
+.PHONY: all list install-gate synth rtl gate rtl-gui gate-gui fault report coverage golden isolation clean check-selection FORCE
 
 all: $(BUILD)/sbst.hex $(BUILD)/sbst.objdump $(BUILD)/sbst.symbols
 	@echo "Built $(BUILD)/sbst.hex for configuration $(CONFIG): $(SELECTED)"
@@ -171,6 +174,7 @@ list:
 LAUNCH  := python3 $(CVW)/bin/run_cvw.py
 REPORT  := python3 scripts/sbst.py --config $(CONFIG) --cvw $(CVW) --cvw-config $(CVW_CONFIG)
 FIRMWARE = $(abspath $(BUILD)/sbst.hex)
+DO_FILE  = $(if $(DO),--do-file $(abspath $(DO)))
 # Simulation limit: the declared durations plus a margin for boot and scheduler.
 SIM_CYCLES = $(shell echo $$(( 2000 + $(foreach t,$(SELECTED),$(MAX_CYCLES.$(t)) + 200 +) 0 )))
 FAULTS ?= $(if $(filter 1,$(words $(TASKS))),faults/$(TASKS).sff)
@@ -184,8 +188,11 @@ synth:
 
 # The report runs after a failed simulation too: it says which test failed and why.
 rtl gate: all
-	bash $(CVW)/run_$@_nogui.sh --config $(CVW_CONFIG) --firmware $(FIRMWARE) --max-cycles $(SIM_CYCLES); \
+	bash $(CVW)/run_$@_nogui.sh --config $(CVW_CONFIG) --firmware $(FIRMWARE) --max-cycles $(SIM_CYCLES) $(DO_FILE); \
 	status=$$?; $(REPORT) report --build $(BUILD) --run $@ $(if $(RECORD),--record) || status=1; exit $$status
+
+rtl-gui gate-gui: all
+	bash $(CVW)/run_$(@:-gui=)_gui.sh --config $(CVW_CONFIG) --firmware $(FIRMWARE) --max-cycles $(SIM_CYCLES) $(DO_FILE)
 
 report:
 	$(REPORT) report --build $(BUILD) --run $(RUN) $(if $(RECORD),--record)

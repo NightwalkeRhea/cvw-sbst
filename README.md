@@ -122,6 +122,7 @@ cvw-sbst/
 │   ├── test.mk                REQUIRES and MAX_CYCLES
 │   ├── golden_<config>.inc    expected signature, written by `make golden`
 │   └── README.md              idea of the test and its results
+├── docs/                      help: debugging, coverage, method, reading
 └── scripts/                   sbst.py (reports, expected signatures), check.sh and git hooks
 ```
 
@@ -156,6 +157,13 @@ SBST_END
 
 The rules a routine must follow (registers, CSRs, memory, duration) and how to add
 a test are in [`CONTRIBUTING.md`](CONTRIBUTING.md).
+
+## Help
+
+- [`docs/debugging.md`](docs/debugging.md): when a test does not pass, the checks in order;
+- [`docs/coverage.md`](docs/coverage.md): reading the coverage, following a fault by hand, faults no program can detect;
+- [`docs/method.md`](docs/method.md): working in steps, ideas and optional tools;
+- [`docs/reading.md`](docs/reading.md): papers on software-based self-test.
 
 ## License
 
