@@ -1,0 +1,8 @@
+FaultGenerate
+{
+    # Stuck-at 0 and 1 on every cell pin of the controller (ieu.c: decoder and
+    # pipeline control of the integer unit) and of the comparator (ieu.dp.comp:
+    # equal, less than signed and unsigned, for branches and slt).
+    NA [0,1] { PORT "wallypipelinedcore_gate.ieu.c.**" }
+    NA [0,1] { PORT "wallypipelinedcore_gate.ieu.dp.comp.**" }
+}
