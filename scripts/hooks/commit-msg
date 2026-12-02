@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Reject internal references in the commit message (scripts/check.sh).
+"$(git rev-parse --show-toplevel)/scripts/check.sh" message "$1" || { echo "commit-msg: commit rejected" >&2; exit 1; }

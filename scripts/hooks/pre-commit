@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Reject files that must not be published and internal references in the staged
+# contents (scripts/check.sh). Enabled with: git config core.hooksPath scripts/hooks
+"$(git rev-parse --show-toplevel)/scripts/check.sh" staged || { echo "pre-commit: commit rejected" >&2; exit 1; }
