@@ -1,7 +1,7 @@
 FaultGenerate
 {
     # Stuck-at 0 and 1 on every cell pin of the bit manipulation unit (\bitmanipalu.balu )
-    # outside its Zbb and Zbc units: the shift of sh1add, sh2add and sh3add (Zba), the
+    # outside its Zbb and Zbc units (task zbbzbc): the shift of sh1add, sh2add and sh3add (Zba), the
     # single-bit masks of bset, bclr, binv and bext (Zbs), the bit reversal shared by
     # ctz and clmulr/clmulh, and the result selection. Escaped identifiers end with a
     # space; Exclude: Z01X manual, "Exclude Block".
