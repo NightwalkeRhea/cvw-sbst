@@ -3,6 +3,7 @@
 #define SBST_H
 
 #include <stdint.h>
+#include "cvw_config.h"     /* CVW_<PARAMETER> of the configuration (Makefile) */
 
 /* Descriptor of a test, written by SBST_BEGIN (sbst.inc) into the section
    .sbst_tests.<name>; common/link.ld collects the descriptors sorted by name

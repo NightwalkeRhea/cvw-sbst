@@ -11,8 +11,8 @@ or what the core puts on its bus, is detected. Fault coverage is measured with
 Z01X on the synthesized netlist of the core.
 
 The suite is developed in the *Testing and Fault Tolerance* course at Politecnico
-di Torino: work is organized as issues, one per module, and arrives as pull
-requests. See [`CONTRIBUTING.md`](CONTRIBUTING.md) for how to work on a task and
+di Torino: work is organized as tasks, one issue each (a module of the core, on
+one configuration), and arrives as pull requests. See [`CONTRIBUTING.md`](CONTRIBUTING.md) for how to work on a task and
 [`GRADING.md`](GRADING.md) for how contributions are evaluated.
 
 > **Draft.** The structure of this repository is still being defined.
@@ -24,8 +24,21 @@ requests. See [`CONTRIBUTING.md`](CONTRIBUTING.md) for how to work on a task and
   configurations (see its `README_tft_lab.md`).
 - Questa, Design Compiler and Z01X on `PATH`; a RISC-V GCC with the `rv32` multilib
   (the CVW flow finds the course toolchain); Python 3.6 or later; GNU make.
-- The Nangate45 Open Cell Library, which is not redistributed:
-  `NangateOpenCellLibrary_typical.db` and `NangateOpenCellLibrary.v` in `lib/` of CVW.
+- The **reference netlist** of the configuration you work on: a zip per
+  configuration, from the course page (not in this repository). It holds the
+  synthesized core and its cell models.
+- Only to synthesize the core yourself: the Nangate45 Open Cell Library, which is
+  not redistributed (`NangateOpenCellLibrary_typical.db` and
+  `NangateOpenCellLibrary.v` in `lib/` of CVW).
+
+## Why a reference netlist
+
+Two versions of Design Compiler map the same RTL to different netlists, with a
+different number of faults. Fault counts, baselines and your results are
+comparable only on the same netlist: the maintainers synthesize each
+configuration once and everybody installs that netlist. Synthesize locally
+(`make synth`) only if your task changes the core; the report then says that
+the run did not use the reference netlist.
 
 ## First steps
 
@@ -35,55 +48,66 @@ The suite lives inside a CVW checkout, which it finds as its parent folder
 ```bash
 git clone --branch tft_sbst https://github.com/cad-polito-it/cvw.git
 cd cvw
-cp <folder with the Nangate files>/NangateOpenCellLibrary* lib/
 git clone https://github.com/cad-polito-it/cvw-sbst.git
 cd cvw-sbst
 git config core.hooksPath scripts/hooks     # checks every commit (CONTRIBUTING.md)
 ```
 
-Then, for the base configuration (the core of the lab: RV32I + Zicsr):
+Then, for the base configuration (the core of the lab: RV32I + Zicsr) and the
+register file task:
 
 ```bash
+make install-gate CONFIG=base REF=<zip of the base netlist>   # once: gate/syn_polito_rv32e/
 make list CONFIG=base     # which tests exist and which run on this configuration
-make synth CONFIG=base    # synthesize the core once (a few minutes): gate/syn_polito_rv32e/
 make rtl CONFIG=base      # build the program and simulate it on the RTL
 make gate CONFIG=base     # the same on the netlist; also records the trace for Z01X
-make fault CONFIG=base    # Z01X on the ALU (faults/alu.sff)
+make gate CONFIG=base TESTS=regfile/example   # the example of the task alone...
+make fault CONFIG=base TESTS=regfile/example  # ...graded by Z01X on faults/regfile.sff
 ```
 
 `make rtl` and `make gate` end with a report of every test:
 
 ```console
 Configuration base (syn_polito_rv32e), gate run: .../run/syn_polito_rv32e/questa/gate/<time>
+Netlist: reference netlist cvw-sbst-base-2026-27
 test                         signature   expected     cycles     max  result
 alu/adder                    0x64a24347  0x64a24347      660     800  ok
 alu/shifter                  0x854330cc  0x854330cc     1140    1400  ok
-Whole program: CVW PASS cycles=3430. Cycles of a test: between its start and end marks (sbst_call.S).
+...
+Whole program: CVW PASS cycles=.... Cycles of a test: between its start and end marks (sbst_call.S).
 ```
 
-The configuration with the M extension works the same way, with one more test:
+Grade a task always with its own tests (`TESTS=`) and its own fault list: the
+whole program on a large module takes far longer in Z01X. Other configurations
+work the same way (`CONFIG=m`, with its own reference netlist).
 
-```bash
-make synth CONFIG=m
-make gate CONFIG=m
-make fault CONFIG=m FAULTS=faults/mdu.sff   # the multiply/divide unit
-```
+## Configurations and tasks
 
-To work on a few tests only, add `TESTS="alu/adder"` to any command.
-
-## Configurations
-
-| `CONFIG` | Core | Name in CVW | Tests that run |
+| `CONFIG` | Core | Name in CVW | Tasks (`tests/<task>/`, `faults/<task>.sff`) |
 |---|---|---|---|
-| `base` | RV32I + Zicsr, user mode, no caches, no PMP | `syn_polito_rv32e` | those with an empty `REQUIRES` |
-| `m` | `base` + M (multiply and divide) | `syn_polito_rv32im` | also those that require `m` |
+| `base` | RV32I + Zicsr, user mode, no caches, no PMP | `syn_polito_rv32e` | `regfile`, `control`, `fetch`, `loadstore` |
+| `m` | `base` + M (multiply and divide) | `syn_polito_rv32im` | `mul`, `div` |
+| `c` | `base` + Zca, Zcb (compressed instructions) | `syn_polito_rv32ic` | `compressed` |
+| `b` | `base` + Zba, Zbb, Zbc, Zbs (bit manipulation) | `syn_polito_rv32ib` | `zbb`, `zbc`, `zbazbs` |
+| `crypto` | `base` + Zknd, Zkne, Zknh (scalar cryptography) | `syn_polito_rv32ik` | `aes`, `sha` |
 
-Each configuration is a file `configs/<config>.mk`: the name of the derivative in
-CVW, the `-march` of the compiler and the extensions it `PROVIDES`. A test
-declares what it `REQUIRES` in its `test.mk`; the Makefile builds, for a
-configuration, only the tests whose requirements it provides. A configuration is
-synthesized from CVW's `config/derivlist_polito.txt`, which also rejects
-parameter combinations known to break the flow.
+The `alu/` tests are the model tests of the lab (adder and shifter); they run on
+every configuration.
+
+Each configuration is a file `configs/<config>.mk` with one line: the name of the
+derivative in CVW's `config/derivlist_polito.txt`. Everything else comes from
+that derivative, through the CVW flow, into `build/<config>/config/`:
+
+- `cvw_config.mk`: the `-march` and `-mabi` of the compiler, and the extensions
+  the configuration provides (`make list` prints them);
+- `cvw_config.h`: every integer parameter of the core as `CVW_<NAME>` (for example
+  `CVW_PMP_ENTRIES`, `CVW_M_SUPPORTED`), included in every test by `sbst.inc`, so
+  that a test can adapt to the core with `#if`.
+
+A test declares the extensions it `REQUIRES` in its `test.mk`; the Makefile
+builds, for a configuration, only the tests whose requirements it provides. A
+configuration never changes once released: another choice of parameters is a new
+configuration, with its own name and its own reference netlist.
 
 ## Layout
 
@@ -91,15 +115,19 @@ parameter combinations known to break the flow.
 cvw-sbst/
 ├── main.c                     scheduler: runs the tests, saves and checks the signatures
 ├── common/                    startup, trap handler, linker script, macros (sbst.inc)
-├── configs/<config>.mk        one file per configuration
-├── faults/<module>.sff        fault lists of the modules (Z01X)
-├── tests/<module>/<test>/
+├── configs/<config>.mk        one file per configuration: its name in CVW
+├── faults/<task>.sff          fault list of each task (Z01X)
+├── tests/<task>/<test>/
 │   ├── <test>.S               the routine
 │   ├── test.mk                REQUIRES and MAX_CYCLES
 │   ├── golden_<config>.inc    expected signature, written by `make golden`
 │   └── README.md              idea of the test and its results
 └── scripts/                   sbst.py (reports, expected signatures), check.sh and git hooks
 ```
+
+Every task has an `example`: each function of the module used once, with fixed
+operands and no loop. It shows how a routine reaches the module; it is not a
+test, and its coverage is one of the baselines of the task.
 
 Results stay in the CVW checkout, in `run/<CVW name>/` (simulations, Z01X runs,
 syntheses), and in `build/<config>/` of the suite (program, `results_rtl.json`,

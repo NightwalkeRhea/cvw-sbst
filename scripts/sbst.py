@@ -92,7 +92,7 @@ def last_run(args, mode):
     if record.get("firmware_sha256") != sha256(hexfile):
         raise Failure(f"The last {mode} run of {args.cvw_config} used another program than {hexfile}: "
                       f"run make {mode} CONFIG={args.config} with the same TESTS")
-    return args.cvw / record["trial"]
+    return args.cvw / record["trial"], record
 
 
 def read_stores(trial):
@@ -107,7 +107,7 @@ def read_stores(trial):
 
 def results(args, mode):
     order, symbols = read_build(args.build)
-    trial = last_run(args, mode)
+    trial, record = last_run(args, mode)
     stores = read_stores(trial)
     mark, base = symbols["sbst_mark"], symbols["sbst_results"]
     rows = []
@@ -134,7 +134,7 @@ def results(args, mode):
         log = (trial / "simulation.log").read_text(errors="replace") if (trial / "simulation.log").exists() else ""
         match = re.search(r"(CVW (FAIL|TIMEOUT)[^\n]*|Unknown AHB[^\n]*|Address outside[^\n]*)", log)
         outcome = "FAILED: " + (match[1].strip() if match else "see " + str(trial / "simulation.log"))
-    return rows, trap, outcome, trial
+    return rows, trap, outcome, trial, record
 
 
 def problems_of(row):
@@ -156,8 +156,10 @@ def hex_or_dash(value):
 
 
 def report(args):
-    rows, trap, passed, trial = results(args, args.run)
+    rows, trap, passed, trial, record = results(args, args.run)
     print(f"\nConfiguration {args.config} ({args.cvw_config}), {args.run} run: {trial}")
+    if args.run == "gate":
+        print(f"Netlist: {record.get('netlist', 'unknown (CVW flow older than this suite)')}")
     print(f"{'test':<28} {'signature':<11} {'expected':<11} {'cycles':>7} {'max':>7}  result")
     failed = 0
     for row in rows:
@@ -175,6 +177,7 @@ def report(args):
           "Cycles of a test: between its start and end marks (sbst_call.S).")
     (args.build / f"results_{args.run}.json").write_text(json.dumps(
         {"config": args.config, "cvw_config": args.cvw_config, "run": args.run,
+         "netlist": record.get("netlist"),
          "trial": str(trial), "program": passed, "tests": rows}, indent=2) + "\n")
     if failed or not passed.startswith("CVW PASS"):
         raise Failure(f"{failed} test(s) with problems" if failed else "the program did not pass")
@@ -188,7 +191,7 @@ GOLDEN_TEXT = """/* Expected signature of tests/{test} on configuration {config}
 
 def golden(args):
     args.record = True
-    rows, trap, outcome, trial = results(args, "rtl")
+    rows, trap, outcome, trial, _ = results(args, "rtl")
     bad = [row["test"] + ": " + "; ".join(problems_of(row)) for row in rows if problems_of(row)]
     if trap or bad or not outcome.startswith("CVW PASS"):
         raise Failure("Signatures not recorded; fix these first:\n  "
@@ -217,6 +220,7 @@ def coverage(args):
     lines = [last[key] for key in ("Total Faults", "Test Coverage", "Fault Coverage") if key in last]
     current = (args.build / "sbst.hex").exists() and record.get("firmware_sha256") == sha256(args.build / "sbst.hex")
     print(f"\nZ01X on {args.cvw_config}, faults {record['faults']}: {folder}")
+    print(f"Netlist: {record.get('netlist', 'unknown (CVW flow older than this suite)')}")
     print(f"Program: {'the one in ' + str(args.build) if current else 'NOT the one in ' + str(args.build)}")
     for line in lines:
         print(line)

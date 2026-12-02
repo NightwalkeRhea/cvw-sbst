@@ -7,37 +7,44 @@ whatever you write here can be read by anyone, for good.
 ## Workflow
 
 1. **Get a task.** Every task is an issue, opened by the maintainers from the
-   *Task* template: target module, configuration, fault list, baseline numbers and
-   what "done" means. To be assigned a task, a member of the group comments on its
-   issue; the maintainers then assign it.
-2. **Fork and branch.** Work in your fork, on a branch named `test/<issue>-<slug>`
-   (for example `test/12-csr-mstatus`). Enable the checks once per clone:
+   *Task* template: target module, configuration and its reference netlist, fault
+   list, example program, baseline numbers and what "done" means. Each task has
+   its folder `tests/<task>/` and its fault list `faults/<task>.sff`. The
+   maintainers assign the tasks to the groups.
+2. **Start from the example.** Install the reference netlist of the
+   configuration (`make install-gate`), run `tests/<task>/example/` on RTL and gate
+   level, and grade it with Z01X: you should get the numbers of the issue. Then
+   vary it, and finally design a method of your own.
+3. **Fork and branch.** Work in your fork, on a branch named `test/<issue>-<slug>`
+   (for example `test/12-regfile-march`). Enable the checks once per clone:
    `git config core.hooksPath scripts/hooks`.
-3. **Keep the issue alive.** Write partial results, doubts and questions in the
+4. **Keep the issue alive.** Write partial results, doubts and questions in the
    issue, as they come: answers stay there for everyone. Report every attempt on
    one line (see "Reporting results"), including those that did not improve the
    coverage, with the reason: a negative result is a result.
-4. **Open a pull request** from your branch, as a draft, with `Closes #<issue>`.
+5. **Open a pull request** from your branch, as a draft, with `Closes #<issue>`.
    Mark it ready when the checklist of the template is complete.
-5. **Review.** The maintainers rebuild and rerun your tests, then comment. Answer
-   on the same branch, with a fix or a reason in the thread. Comments are about
-   the code and the numbers only.
-6. **Merge.** Only maintainers merge, with a squash: one commit per pull request.
+6. **Review.** The maintainers rebuild and rerun your tests on the reference
+   netlist, then comment. Answer on the same branch, with a fix or a reason in the
+   thread. Comments are about the code and the numbers only.
+7. **Merge.** Only maintainers merge, with a squash: one commit per pull request.
 
-A pull request adds files only inside your test folders (`tests/<module>/<test>/`).
-If you need anything else (a fault list, a configuration, a change to `common/` or
-to the flow), ask in the issue first: it will be a separate pull request.
+A pull request adds files only inside the test folders of your task
+(`tests/<task>/<test>/`). If you need anything else (a fault list, a
+configuration, a change to `common/` or to the flow), ask in the issue first: it
+will be a separate pull request.
 
 ## Adding a test
 
-1. Create `tests/<module>/<test>/`: `<module>` is the target module, lower case
-   letters and digits (`alu`, `mdu`, `csr`); `<test>` is lower case letters, digits
-   and `_`. The program calls the test `<module>_<test>`.
-2. Write `<test>.S` (start from `tests/alu/adder/adder.S`), its data files if any,
-   and `test.mk`:
+1. Create `tests/<task>/<test>/`: `<task>` is the folder of your task (lower case
+   letters and digits: `regfile`, `mul`, `zbb`); `<test>` is lower case letters,
+   digits and `_`. The program calls the test `<task>_<test>`.
+2. Write `<test>.S` (start from the example of your task, or from
+   `tests/alu/adder/adder.S` for a data-driven loop), its data files if any, and
+   `test.mk`:
 
    ```make
-   # Extensions the test needs besides RV32I (matched against PROVIDES in configs/*.mk).
+   # Extensions the test needs besides RV32I (make list shows those of each configuration).
    REQUIRES = m
    # Maximum duration declared by the test, in clock cycles (checked by make report).
    MAX_CYCLES = 4000
@@ -47,9 +54,13 @@ to the flow), ask in the issue first: it will be a separate pull request.
    `make golden CONFIG=<config> TESTS=<module>/<test>`. This writes
    `golden_<config>.inc` from an RTL simulation, then checks it with a second one.
    Never write or edit these files by hand.
+   A test that depends on a parameter of the core (the number of PMP entries, a
+   divider width) reads it from `cvw_config.h` (`CVW_<PARAMETER>`, included by
+   `sbst.inc`) instead of writing the value in the code.
 4. Check it: `make gate CONFIG=<config>` (all tests together must pass),
    `make isolation CONFIG=<config>` (each test alone must pass too), and
-   `make fault` with the fault list of your module.
+   `make gate` then `make fault` with `TESTS=<task>/<test>`: Z01X uses the fault
+   list of your task and grades your test alone.
 5. Write `README.md`: the idea of the test, what it targets and why, and the table
    of its results (cycles, coverage, baseline).
 
@@ -77,8 +88,11 @@ In the issue, one line per attempt:
 | `abc1234` | `base` | `alu/adder`, `alu/shifter` | 660 + 1140 | `faults/alu.sff` | 94.41 % | the model tests: 16 random pairs each |
 
 Cycles come from `make report`; coverage from `make fault` (the `Test Coverage`
-line). Numbers must be reproducible: the maintainers rerun every pull request
-from its commit, and numbers that cannot be reproduced do not count.
+line). Both reports print a `Netlist:` line: only numbers measured on the
+reference netlist of the configuration count, and they are the only ones you can
+compare with the baselines of the issue. Numbers must be reproducible: the
+maintainers rerun every pull request from its commit, and numbers that cannot be
+reproduced do not count.
 
 ## What never goes in
 
@@ -101,11 +115,14 @@ mood: `test(alu): cover the carry chain with walking ones`. Types: `test` (a tes
 
 ## Configurations
 
-The official configurations are those in `configs/`. A group that needs another
-one (for instance fewer PMP entries, or a larger branch predictor) asks in its
-issue and explains why. If the maintainers agree, the configuration is added with
-its own pull request, checked with the whole flow, and from then on it is official
-for everyone.
+The official configurations are those in `configs/`, each with its reference
+netlist. A configuration never changes: every choice of parameters is a
+configuration with its own name. A group that needs another one (for instance
+fewer PMP entries, or a larger branch predictor) asks in its issue and explains
+why. If the maintainers agree, the derivative is added to CVW and the
+configuration to `configs/` with their own pull requests, checked with the whole
+flow; the maintainers publish its reference netlist, and from then on it is
+official for everyone.
 
 ## License of contributions
 
