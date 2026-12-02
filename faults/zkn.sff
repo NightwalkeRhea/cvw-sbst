@@ -1,0 +1,10 @@
+FaultGenerate
+{
+    # Stuck-at 0 and 1 on every cell pin of the AES and SHA-2 units of the bit
+    # manipulation unit (\zknde.genblk1.ZKN32  and \zknh.genblk1.ZKNH32  in
+    # \bitmanipalu.balu ): S-box lookups and MixColumns of aes32esi, aes32esmi,
+    # aes32dsi, aes32dsmi; sigma and sum functions of SHA-256 and SHA-512.
+    # Escaped identifiers end with a space (Z01X manual, "Escaped Name Examples").
+    NA [0,1] { PORT "wallypipelinedcore_gate.ieu.dp.alu.\bitmanipalu.balu .\zknde.genblk1.ZKN32 .**" }
+    NA [0,1] { PORT "wallypipelinedcore_gate.ieu.dp.alu.\bitmanipalu.balu .\zknh.genblk1.ZKNH32 .**" }
+}

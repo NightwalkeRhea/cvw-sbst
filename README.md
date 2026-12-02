@@ -88,8 +88,8 @@ work the same way (`CONFIG=m`, with its own reference netlist).
 | `base` | RV32I + Zicsr, user mode, no caches, no PMP | `syn_polito_rv32e` | `regfile`, `control`, `fetch`, `loadstore` |
 | `m` | `base` + M (multiply and divide) | `syn_polito_rv32im` | `mul`, `div` |
 | `c` | `base` + Zca, Zcb (compressed instructions) | `syn_polito_rv32ic` | `compressed` |
-| `b` | `base` + Zba, Zbb, Zbc, Zbs (bit manipulation) | `syn_polito_rv32ib` | `zbb`, `zbc`, `zbazbs` |
-| `crypto` | `base` + Zknd, Zkne, Zknh (scalar cryptography) | `syn_polito_rv32ik` | `aes`, `sha` |
+| `b` | `base` + Zba, Zbb, Zbc, Zbs (bit manipulation) | `syn_polito_rv32ib` | `zbbzbc`, `zbazbs` |
+| `crypto` | `base` + Zknd, Zkne, Zknh (scalar cryptography) | `syn_polito_rv32ik` | `zkn` |
 
 The `alu/` tests are the model tests of the lab (adder and shifter); they run on
 every configuration.

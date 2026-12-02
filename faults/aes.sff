@@ -1,8 +1,0 @@
-FaultGenerate
-{
-    # Stuck-at 0 and 1 on every cell pin of the AES unit of the bit manipulation unit
-    # (\zknde.genblk1.ZKN32  in \bitmanipalu.balu ): one S-box lookup and mix of
-    # aes32esi, aes32esmi (encryption) and aes32dsi, aes32dsmi (decryption).
-    # Escaped identifiers end with a space.
-    NA [0,1] { PORT "wallypipelinedcore_gate.ieu.dp.alu.\bitmanipalu.balu .\zknde.genblk1.ZKN32 .**" }
-}
