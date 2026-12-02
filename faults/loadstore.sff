@@ -1,0 +1,10 @@
+FaultGenerate
+{
+    # Stuck-at 0 and 1 on every cell pin of the load/store unit (lsu: subword
+    # read and write, byte masks, bus interface) and of the bus unit that arbitrates
+    # between fetch and load/store (\ebu.ebu ). The synthesized netlist names the bus
+    # unit with an escaped identifier, which ends with a space (Z01X manual,
+    # "Escaped Name Examples").
+    NA [0,1] { PORT "wallypipelinedcore_gate.lsu.**" }
+    NA [0,1] { PORT "wallypipelinedcore_gate.\ebu.ebu .**" }
+}
