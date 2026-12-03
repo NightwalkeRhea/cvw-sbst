@@ -1,0 +1,7 @@
+FaultGenerate
+{
+    # Stuck-at 0 and 1 on every cell pin of the data TLB of Sv32 (lsu.\dmmu.dmmu
+    # .\tlb.tlb ): CAM of the virtual page numbers and ASIDs, RAM of the PTEs,
+    # replacement, permission checks. Escaped identifiers end with a space.
+    NA [0,1] { PORT "wallypipelinedcore_gate.lsu.\dmmu.dmmu .\tlb.tlb .**" }
+}
