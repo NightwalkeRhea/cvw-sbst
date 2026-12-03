@@ -26,6 +26,8 @@ dtlb_example_page: .space 4096
 SBST_BEGIN
     SBST_SIG_INIT
     SBST_TRAP_BEGIN dtlb_example_handler
+    li   a2, 0xe0000            /* mstatus.MXR, SUM, MPRV = 0 (SBST_TRAP_END puts */
+    csrc mstatus, a2            /* them back): the checks below expect them off */
     la   a1, dtlb_example_root
     li   a2, 0x200000cf         /* megapage 0x80000000: D A X W R V */
     li   t0, 0x800              /* root[0x200] */

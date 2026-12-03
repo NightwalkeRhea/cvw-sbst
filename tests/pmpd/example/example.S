@@ -27,6 +27,8 @@ pmpd_example_block:
 SBST_BEGIN
     SBST_SIG_INIT
     SBST_TRAP_BEGIN pmpd_example_handler
+    li   t0, 0x20000            /* mstatus.MPRV = 0 (SBST_TRAP_END puts it back): */
+    csrc mstatus, t0            /* machine-mode accesses unchecked */
     addi sp, sp, -48            /* PMP CSRs as found */
     csrr t0, pmpcfg0
     sw   t0, 0(sp)

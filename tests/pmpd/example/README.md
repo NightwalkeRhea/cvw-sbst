@@ -8,6 +8,6 @@ Start from here, run it, grade it, then vary it.
 
 | Configuration | Cycles | Fault list | Coverage (prime faults) |
 |---|---|---|---|
-| `pmp` | 1338 | `faults/pmpd.sff`, 21610 prime faults (48911 in all) | 4.62 %, alone (`TESTS=pmpd/example`, whole program 2321 cycles) |
+| `pmp` | 1351 | `faults/pmpd.sff`, 21610 prime faults (48911 in all) | 4.62 %, alone (`TESTS=pmpd/example`, whole program 2334 cycles) |
 
 Numbers measured on the reference netlist of `pmp`; the baselines of the task are in its issue.

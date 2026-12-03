@@ -116,7 +116,7 @@ same rules make a self-test usable in the field, next to an application.
 | Do not trap unless the test installs its own handler (`SBST_TRAP_BEGIN` and `SBST_TRAP_END` in `sbst.inc`, which also restore `mepc`, `mcause`, `mtval`, `mstatus.MPP` and `MPIE`; with `SBST_TRAP_SKIP_HANDLER` or a handler of your own) | `common/trap.S` ends the program and the report names the cause |
 | Turn the FPU on only between `SBST_FPU_BEGIN` and `SBST_FPU_END` (`sbst.inc`): the first starts `fcsr` at 0 (round to nearest, no flags), the second restores `mstatus.FS` and `fcsr` as found | review |
 | Start and end in machine mode: run code in user or supervisor mode only between `SBST_PRIV_ENTER` and `SBST_PRIV_EXIT` (`sbst.inc`), with the handler of `SBST_PRIV_HANDLER` (or one of your own in front of it) installed by `SBST_TRAP_BEGIN` | `common/sbst_call.S` checks `mstatus.MIE` and `MPRV`; the report names a trap left unhandled |
-| Leave the PMP and the MMU as found: restore the `pmpcfg`/`pmpaddr` and supervisor CSRs you write and `satp`, run `sfence.vma` after the last change of a page table, and never lock a PMP entry (`L` stays until reset) | `make isolation`, review |
+| Leave the PMP and the MMU as found: `SBST_TRAP_END` puts back `mstatus.MPRV`, `SUM` and `MXR` (clear them after `SBST_TRAP_BEGIN` if your test depends on them); restore yourself the `pmpcfg`/`pmpaddr` and supervisor CSRs you write and `satp`, run `sfence.vma` after the last change of a page table, and never lock a PMP entry (`L` stays until reset) | `make isolation`, review |
 
 ## Reporting results
 

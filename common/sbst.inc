@@ -123,7 +123,11 @@ __sbst_name_\name:
  * instruction, a misaligned access...) installs its own handler between
  * SBST_TRAP_BEGIN and SBST_TRAP_END: the first saves on the stack mtvec and the
  * CSRs that a trap and mret overwrite (mepc, mcause, mtval, mstatus.MPP and
- * mstatus.MPIE), then points mtvec to the handler; the second puts them all back.
+ * mstatus.MPIE), then points mtvec to the handler; the second puts them all back,
+ * with mstatus.MPRV, SUM and MXR (a test that depends on these three clears them
+ * after SBST_TRAP_BEGIN; mret to user or supervisor mode clears MPRV). Nothing
+ * else is restored: satp, the PMP and supervisor CSRs a test writes are its own
+ * to put back (CONTRIBUTING.md).
  * The pair keeps 32 bytes on the stack: leave sp as you found it between the
  * two. Both clobber t5 and t6.
  *
@@ -158,7 +162,7 @@ __sbst_name_\name:
     csrw mcause, t5
     lw   t5, 12(sp)
     csrw mtval, t5
-    li   t6, 0x1880             /* mstatus.MPP and mstatus.MPIE */
+    li   t6, 0xe1880            /* mstatus.MXR, SUM, MPRV, MPP and MPIE */
     csrc mstatus, t6
     lw   t5, 16(sp)
     and  t5, t5, t6
