@@ -1,0 +1,8 @@
+FaultGenerate
+{
+    # Stuck-at 0 and 1 on every cell pin of the PMP checker of instruction fetch
+    # (ifu.\immu.immu .\pmp.pmpchecker ): 16 address decoders (TOR, NA4, NAPOT),
+    # priority and permission logic. The PMP registers are the task pmpregs.
+    # Escaped identifiers end with a space.
+    NA [0,1] { PORT "wallypipelinedcore_gate.ifu.\immu.immu .\pmp.pmpchecker .**" }
+}

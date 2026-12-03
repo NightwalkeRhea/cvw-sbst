@@ -1,0 +1,39 @@
+FaultGenerate
+{
+    # Stuck-at 0 and 1 on every cell pin of the PMP registers in the machine CSRs
+    # (\priv.priv .csr.csrm ): pmpaddr0-15 and the 16 bytes of pmpcfg0-3, one
+    # block per register. The checkers are the tasks pmpi and pmpd. Escaped
+    # identifiers end with a space.
+    NA [0,1] { PORT "wallypipelinedcore_gate.\priv.priv .csr.csrm.\pmp.pmp[0].PMPADDRreg .**" }
+    NA [0,1] { PORT "wallypipelinedcore_gate.\priv.priv .csr.csrm.\pmp.pmp[1].PMPADDRreg .**" }
+    NA [0,1] { PORT "wallypipelinedcore_gate.\priv.priv .csr.csrm.\pmp.pmp[2].PMPADDRreg .**" }
+    NA [0,1] { PORT "wallypipelinedcore_gate.\priv.priv .csr.csrm.\pmp.pmp[3].PMPADDRreg .**" }
+    NA [0,1] { PORT "wallypipelinedcore_gate.\priv.priv .csr.csrm.\pmp.pmp[4].PMPADDRreg .**" }
+    NA [0,1] { PORT "wallypipelinedcore_gate.\priv.priv .csr.csrm.\pmp.pmp[5].PMPADDRreg .**" }
+    NA [0,1] { PORT "wallypipelinedcore_gate.\priv.priv .csr.csrm.\pmp.pmp[6].PMPADDRreg .**" }
+    NA [0,1] { PORT "wallypipelinedcore_gate.\priv.priv .csr.csrm.\pmp.pmp[7].PMPADDRreg .**" }
+    NA [0,1] { PORT "wallypipelinedcore_gate.\priv.priv .csr.csrm.\pmp.pmp[8].PMPADDRreg .**" }
+    NA [0,1] { PORT "wallypipelinedcore_gate.\priv.priv .csr.csrm.\pmp.pmp[9].PMPADDRreg .**" }
+    NA [0,1] { PORT "wallypipelinedcore_gate.\priv.priv .csr.csrm.\pmp.pmp[10].PMPADDRreg .**" }
+    NA [0,1] { PORT "wallypipelinedcore_gate.\priv.priv .csr.csrm.\pmp.pmp[11].PMPADDRreg .**" }
+    NA [0,1] { PORT "wallypipelinedcore_gate.\priv.priv .csr.csrm.\pmp.pmp[12].PMPADDRreg .**" }
+    NA [0,1] { PORT "wallypipelinedcore_gate.\priv.priv .csr.csrm.\pmp.pmp[13].PMPADDRreg .**" }
+    NA [0,1] { PORT "wallypipelinedcore_gate.\priv.priv .csr.csrm.\pmp.pmp[14].PMPADDRreg .**" }
+    NA [0,1] { PORT "wallypipelinedcore_gate.\priv.priv .csr.csrm.\pmp.pmp[15].PMPADDRreg .**" }
+    NA [0,1] { PORT "wallypipelinedcore_gate.\priv.priv .csr.csrm.\pmp.pmp[0].PMPCFGreg .**" }
+    NA [0,1] { PORT "wallypipelinedcore_gate.\priv.priv .csr.csrm.\pmp.pmp[1].PMPCFGreg .**" }
+    NA [0,1] { PORT "wallypipelinedcore_gate.\priv.priv .csr.csrm.\pmp.pmp[2].PMPCFGreg .**" }
+    NA [0,1] { PORT "wallypipelinedcore_gate.\priv.priv .csr.csrm.\pmp.pmp[3].PMPCFGreg .**" }
+    NA [0,1] { PORT "wallypipelinedcore_gate.\priv.priv .csr.csrm.\pmp.pmp[4].PMPCFGreg .**" }
+    NA [0,1] { PORT "wallypipelinedcore_gate.\priv.priv .csr.csrm.\pmp.pmp[5].PMPCFGreg .**" }
+    NA [0,1] { PORT "wallypipelinedcore_gate.\priv.priv .csr.csrm.\pmp.pmp[6].PMPCFGreg .**" }
+    NA [0,1] { PORT "wallypipelinedcore_gate.\priv.priv .csr.csrm.\pmp.pmp[7].PMPCFGreg .**" }
+    NA [0,1] { PORT "wallypipelinedcore_gate.\priv.priv .csr.csrm.\pmp.pmp[8].PMPCFGreg .**" }
+    NA [0,1] { PORT "wallypipelinedcore_gate.\priv.priv .csr.csrm.\pmp.pmp[9].PMPCFGreg .**" }
+    NA [0,1] { PORT "wallypipelinedcore_gate.\priv.priv .csr.csrm.\pmp.pmp[10].PMPCFGreg .**" }
+    NA [0,1] { PORT "wallypipelinedcore_gate.\priv.priv .csr.csrm.\pmp.pmp[11].PMPCFGreg .**" }
+    NA [0,1] { PORT "wallypipelinedcore_gate.\priv.priv .csr.csrm.\pmp.pmp[12].PMPCFGreg .**" }
+    NA [0,1] { PORT "wallypipelinedcore_gate.\priv.priv .csr.csrm.\pmp.pmp[13].PMPCFGreg .**" }
+    NA [0,1] { PORT "wallypipelinedcore_gate.\priv.priv .csr.csrm.\pmp.pmp[14].PMPCFGreg .**" }
+    NA [0,1] { PORT "wallypipelinedcore_gate.\priv.priv .csr.csrm.\pmp.pmp[15].PMPCFGreg .**" }
+}
