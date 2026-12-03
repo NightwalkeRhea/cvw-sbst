@@ -38,6 +38,29 @@ configuration once and everybody installs that netlist. Synthesize locally
 (`make synth`) only if your task changes the core; the report then says that
 the run did not use the reference netlist.
 
+## Reference netlists
+
+One zip per configuration, from the course page, named
+`cvw-sbst_gate_<config>_2026-27.zip` (for example `cvw-sbst_gate_m_2026-27.zip`
+for `CONFIG=m`). `make install-gate CONFIG=<config> REF=<zip>` unpacks it into
+`gate/<name in CVW>/` of your CVW checkout, after checking that it was synthesized
+from the same RTL and the same configuration as your checkout. Each zip holds:
+
+- `wallypipelinedcore.sv`: the core mapped to the Nangate45 Open Cell Library,
+  typical corner;
+- `techLib.v`: the simulation models of the cells, for Questa and Z01X;
+- `synthesis.json`: the configuration, the clock target, and the fingerprints of
+  every RTL input and of the outputs;
+- `reference.json`: the name of the netlist and the fingerprints that
+  `make install-gate` checks.
+
+The reference netlists of 2026-27 were synthesized by the maintainers from the
+RTL of the tag `tft_sbst-2026-27` of CVW, with Design Compiler U-2022.12 and a clock target
+of 1500 MHz. The numbers in the issues were measured on them with Z01X
+T-2022.06-SP2, and the maintainers rerun the fault simulation of every pull
+request on the same netlist with the same version. Another version of Z01X may
+count the faults of the same netlist differently.
+
 ## First steps
 
 The suite lives inside a CVW checkout, which it finds as its parent folder
