@@ -55,7 +55,12 @@ include $(CONFIG_DIR)/cvw_config.mk
 endif
 MARCH    := $(CVW_MARCH)
 MABI     := $(CVW_MABI)
-PROVIDES := $(CVW_PROVIDES)
+# Privileged features have no -march name: tests require them as s (supervisor
+# mode), sv32 (virtual memory) and pmp (at least one PMP entry), from cvw_config.h.
+PRIV_PROVIDES := $(if $(wildcard $(CONFIG_DIR)/cvw_config.h),$(shell sed -n \
+	-e 's/.*define CVW_S_SUPPORTED 1$$/s/p' -e 's/.*define CVW_SV32_SUPPORTED 1$$/sv32/p' \
+	-e 's/.*define CVW_PMP_ENTRIES [1-9][0-9]*$$/pmp/p' $(CONFIG_DIR)/cvw_config.h))
+PROVIDES := $(CVW_PROVIDES) $(PRIV_PROVIDES)
 
 ifndef CROSS_COMPILE
 CROSS_COMPILE := $(shell python3 $(CVW)/bin/run_cvw.py toolchain 2>/dev/null || echo riscv64-unknown-elf-)

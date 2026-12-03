@@ -123,7 +123,11 @@ __sbst_name_\name:
  * instruction, a misaligned access...) installs its own handler between
  * SBST_TRAP_BEGIN and SBST_TRAP_END: the first saves on the stack mtvec and the
  * CSRs that a trap and mret overwrite (mepc, mcause, mtval, mstatus.MPP and
- * mstatus.MPIE), then points mtvec to the handler; the second puts them all back.
+ * mstatus.MPIE), then points mtvec to the handler; the second puts them all back,
+ * with mstatus.MPRV, SUM and MXR (a test that depends on these three clears them
+ * after SBST_TRAP_BEGIN; mret to user or supervisor mode clears MPRV). Nothing
+ * else is restored: satp, the PMP and supervisor CSRs a test writes are its own
+ * to put back (CONTRIBUTING.md).
  * The pair keeps 32 bytes on the stack: leave sp as you found it between the
  * two. Both clobber t5 and t6.
  *
@@ -158,7 +162,7 @@ __sbst_name_\name:
     csrw mcause, t5
     lw   t5, 12(sp)
     csrw mtval, t5
-    li   t6, 0x1880             /* mstatus.MPP and mstatus.MPIE */
+    li   t6, 0xe1880            /* mstatus.MXR, SUM, MPRV, MPP and MPIE */
     csrc mstatus, t6
     lw   t5, 16(sp)
     and  t5, t5, t6
@@ -180,6 +184,67 @@ __sbst_name_\name:
     bne  t5, t6, 1f             /* compressed: 2 bytes */
     addi t3, t3, 2              /* otherwise 4 */
 1:  csrw mepc, t3
+    mret
+.endm
+
+/* Privilege modes. Every test starts and ends in machine mode. In between,
+ * SBST_PRIV_ENTER mode continues at the next instruction in user mode (mode 0)
+ * or, on configurations with S, in supervisor mode (mode 1); SBST_PRIV_EXIT (an
+ * ecall) comes back to machine mode, again at the next instruction. Both work only
+ * with the handler defined by SBST_PRIV_HANDLER name and installed with
+ * SBST_TRAP_BEGIN name: it takes an ecall from user or supervisor mode as the way
+ * back (nothing added to the signature) and handles any other trap as
+ * SBST_TRAP_SKIP_HANDLER does (mcause into the signature, mtval in t4, the
+ * instruction skipped, back to the mode that trapped). The handler reads the
+ * instruction at mepc to know its length: with virtual memory, map the code at
+ * the same address (identity), and handle instruction faults with a handler of
+ * your own. Leave medeleg and mideleg at 0, so that every trap goes to machine
+ * mode. mstatus.MIE is the same after SBST_PRIV_EXIT as before SBST_PRIV_ENTER.
+ * SBST_PRIV_ENTER clobbers t5 and t6; the handler t3, t4, t5, t6. */
+.macro SBST_PRIV_ENTER mode
+    csrr t5, mstatus            /* mstatus.MPIE = MIE: the ecall that comes back */
+    andi t5, t5, 8              /* to machine mode puts MIE back as it was */
+    slli t5, t5, 4
+    li   t6, 0x1880             /* mstatus.MPP = mode */
+    csrc mstatus, t6
+    li   t6, (\mode) << 11
+    or   t5, t5, t6
+    csrs mstatus, t5
+    la   t5, .Lsbst_priv_enter_\@
+    csrw mepc, t5
+    mret
+.Lsbst_priv_enter_\@:
+.endm
+
+.macro SBST_PRIV_EXIT
+    ecall
+.endm
+
+.macro SBST_PRIV_HANDLER name
+    .balign 4
+\name:
+    csrr t3, mcause
+    addi t4, t3, -8             /* ecall from user (8) or supervisor (9) mode? */
+    sltiu t4, t4, 2
+    beqz t4, .Lsbst_priv_trap_\@
+    li   t5, 0x1800             /* yes: back to machine mode, after the ecall */
+    csrs mstatus, t5
+    csrr t3, mepc
+    addi t3, t3, 4
+    csrw mepc, t3
+    mret
+.Lsbst_priv_trap_\@:
+    SBST_SIG t3
+    csrr t4, mtval
+    csrr t3, mepc
+    lhu  t5, 0(t3)              /* low half of the instruction that trapped */
+    andi t5, t5, 3
+    li   t6, 3
+    addi t3, t3, 2
+    bne  t5, t6, .Lsbst_priv_skip_\@ /* compressed: 2 bytes */
+    addi t3, t3, 2              /* otherwise 4 */
+.Lsbst_priv_skip_\@:
+    csrw mepc, t3
     mret
 .endm
 

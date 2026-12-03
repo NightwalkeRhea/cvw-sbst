@@ -1,0 +1,7 @@
+FaultGenerate
+{
+    # Stuck-at 0 and 1 on every cell pin of the atomic unit of the LSU
+    # (lsu.\atomic.atomic ): AMO ALU, reservation of lr/sc, read-modify-write.
+    # Escaped identifiers end with a space.
+    NA [0,1] { PORT "wallypipelinedcore_gate.lsu.\atomic.atomic .**" }
+}

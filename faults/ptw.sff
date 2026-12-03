@@ -1,0 +1,9 @@
+FaultGenerate
+{
+    # Stuck-at 0 and 1 on every cell pin of the hardware page table walker
+    # (lsu.\hptw.hptw ) and of the supervisor CSRs (\priv.priv .csr.\csrs.csrs :
+    # sscratch, stvec, sepc, scause, stval, satp, senvcfg). Escaped identifiers
+    # end with a space.
+    NA [0,1] { PORT "wallypipelinedcore_gate.lsu.\hptw.hptw .**" }
+    NA [0,1] { PORT "wallypipelinedcore_gate.\priv.priv .csr.\csrs.csrs .**" }
+}

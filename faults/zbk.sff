@@ -1,0 +1,9 @@
+FaultGenerate
+{
+    # Stuck-at 0 and 1 on every cell pin of the bitmanip unit of the ALU
+    # (ieu.dp.alu.\bitmanipalu.balu : Zbkb and Zbkx, rotations, pack, brev8, zip,
+    # unzip, crossbar permutations) and of its decoder (ieu.c.\bitmanipi.bmuctrl ).
+    # Escaped identifiers end with a space.
+    NA [0,1] { PORT "wallypipelinedcore_gate.ieu.dp.alu.\bitmanipalu.balu .**" }
+    NA [0,1] { PORT "wallypipelinedcore_gate.ieu.c.\bitmanipi.bmuctrl .**" }
+}
